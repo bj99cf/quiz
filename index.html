@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار المقامات</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: "Tajawal", sans-serif;
+    background: linear-gradient(135deg,#0f172a,#020617);
+    color: white;
+}
+
+/* Container */
+.container {
+    padding: 20px;
+    max-width: 500px;
+    margin: auto;
+}
+
+/* Card */
+.card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 0 20px rgba(255,215,0,0.2);
+    animation: fade 0.6s;
+}
+
+/* Title */
+h1,h2 {
+    text-align: center;
+}
+
+/* Button */
+button {
+    width: 100%;
+    padding: 15px;
+    border-radius: 12px;
+    border: none;
+    font-size: 18px;
+    margin-top: 15px;
+    background: linear-gradient(45deg,gold,#ffcc00);
+    cursor: pointer;
+}
+
+/* Options */
+.option {
+    background: #1e293b;
+    padding: 15px;
+    border-radius: 12px;
+    margin: 10px 0;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.option:hover {
+    background: #334155;
+}
+
+.correct {
+    background: #16a34a !important;
+}
+
+.wrong {
+    background: #dc2626 !important;
+}
+
+.hidden {
+    display: none;
+}
+
+/* Progress */
+.progress {
+    height: 10px;
+    background: #1e293b;
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 15px;
+}
+
+.progress-bar {
+    height: 100%;
+    width: 0%;
+    background: gold;
+    transition: 0.4s;
+}
+
+/* Result */
+#result {
+    font-size: 26px;
+    text-align: center;
+    margin-top: 15px;
+}
+
+.fade {
+    animation: fade 0.5s;
+}
+
+@keyframes fade {
+    from {opacity:0; transform: translateY(10px);}
+    to {opacity:1; transform: translateY(0);}
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+
+<!-- Start -->
+<div id="start" class="card">
+    <h1>🎤 ها حسين جاهز؟</h1>
+    <button onclick="startQuiz()">جاهز</button>
+</div>
+
+<!-- Quiz -->
+<div id="quiz" class="hidden card">
+    <div class="progress">
+        <div id="progress-bar" class="progress-bar"></div>
+    </div>
+
+    <h2 id="question"></h2>
+    <div id="options"></div>
+</div>
+
+<!-- End -->
+<div id="end" class="hidden card">
+    <h2 id="result"></h2>
+    <p style="text-align:center;">🎤 اذهب لتسجيل البصمات على الانستغرام</p>
+    <a href="PUT_LINK_HERE" target="_blank">
+        <button>اذهب للانستغرام</button>
+    </a>
+</div>
+
+</div>
+
+<script>
+
+const quizData = [
+{
+    question: "لاتنسه الوصية وتنسئ الاعذار",
+    options: ["حجاز","بياتي","كرد","رست"],
+    correct: "حجاز"
+},
+{
+    question: "على الآه يهاجر ما صبرتي",
+    options: ["كرد","بياتي","حجاز","سيكاه"],
+    correct: "بياتي"
+},
+{
+    question: "قصدت كربله قافلة الشمس تنثر عالأرض نور",
+    options: ["بياتي","حجاز","كرد","رست"],
+    correct: "بياتي"
+},
+{
+    question: "عتابي يا اخوتي ويامن عتابي",
+    options: ["كرد","بياتي","حجاز","نهاوند"],
+    correct: "كرد"
+}
+];
+
+let current = 0;
+let score = 0;
+
+function startQuiz() {
+    document.getElementById("start").classList.add("hidden");
+    document.getElementById("quiz").classList.remove("hidden");
+    loadQuestion();
+}
+
+function loadQuestion() {
+    let q = quizData[current];
+    document.getElementById("question").innerText = q.question;
+
+    let optionsDiv = document.getElementById("options");
+    optionsDiv.innerHTML = "";
+
+    updateProgress();
+
+    q.options.forEach(option => {
+        let div = document.createElement("div");
+        div.classList.add("option");
+        div.innerText = option;
+
+        div.onclick = () => selectAnswer(div, option);
+        optionsDiv.appendChild(div);
+    });
+}
+
+function updateProgress() {
+    let percent = ((current) / quizData.length) * 100;
+    document.getElementById("progress-bar").style.width = percent + "%";
+}
+
+function selectAnswer(element, selected) {
+    let correct = quizData[current].correct;
+    let options = document.querySelectorAll(".option");
+
+    options.forEach(opt => opt.onclick = null);
+
+    if (selected === correct) {
+        element.classList.add("correct");
+    } else {
+        element.classList.add("wrong");
+
+        // اهتزاز للموبايل
+        if (navigator.vibrate) {
+            navigator.vibrate(200);
+        }
+
+        options.forEach(opt => {
+            if (opt.innerText === correct) {
+                opt.classList.add("correct");
+            }
+        });
+    }
+
+    if (selected === correct) score++;
+
+    setTimeout(() => {
+        current++;
+        if (current < quizData.length) {
+            loadQuestion();
+        } else {
+            showResult();
+        }
+    }, 800);
+}
+
+function showResult() {
+    document.getElementById("quiz").classList.add("hidden");
+    document.getElementById("end").classList.remove("hidden");
+
+    document.getElementById("result").innerText =
+        "🔥 درجتك: " + score + " / " + quizData.length;
+}
+
+</script>
+
+</body>
+</html>
